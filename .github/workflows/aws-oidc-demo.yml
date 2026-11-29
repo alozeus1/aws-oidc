@@ -1,0 +1,24 @@
+name: AWS OIDC demo
+
+on:
+    workflow_dispatch:
+
+jobs:
+    verify-aws-access:
+        runs-on: ubuntu-latest
+        permissions:
+            id-token: write
+        steps:
+            - name: Get temporary AWS credentials
+              uses: aws-actions/configure-aws-credentials@v6.3.1
+              with:
+                  role-to-assume: arn:aws:iam::164804461531:role/GitHubLabOIDC
+                  role-session-name: github-lab-${{ github.run_id }}
+                  aws-region: us-east-1
+                  retry-max-attempts: 2
+
+            - name: Show the current AWS identity
+              run: aws sts get-caller-identity
+
+            - name: Test the EC2 permission
+              run: aws ec2 describe-instances --max-results 5 --query 'Reservations[].Instances[].State.Name' --output json
